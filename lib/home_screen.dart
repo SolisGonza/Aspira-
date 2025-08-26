@@ -49,7 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> get _views => [
     _OportunidadesView(cardData: cardData),
     _CalendarioView(),
-    Center(child: Text('Tutor IA', style: TextStyle(fontSize: 28, color: Colors.black))),
+    _TutorIAChatView(),
     Center(child: Text('Comunidad', style: TextStyle(fontSize: 28, color: Colors.black))),
     Center(child: Text('Perfil', style: TextStyle(fontSize: 28, color: Colors.black))),
   ];
@@ -69,60 +69,44 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         child: _views[_selectedIndex],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        selectedFontSize: 12,
-        unselectedFontSize: 11,
-        showUnselectedLabels: true,
-        showSelectedLabels: true,
-        currentIndex: _selectedIndex,
-        onTap: (int index) {
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (int index) {
           setState(() {
             _selectedIndex = index;
           });
         },
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.home_filled,
-              size: 24,
-              color: _selectedIndex == 0 ? navBarIconColors[0] : Colors.grey[600],
-            ),
-            label: 'Oportunidades',
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.home_filled),
+            selectedIcon: Icon(Icons.home_filled, color: navBarIconColors[0]),
+            label: 'Inicio',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.calendar_month_outlined,
-              size: 24,
-              color: _selectedIndex == 1 ? navBarIconColors[1] : Colors.grey[600],
-            ),
+          NavigationDestination(
+            icon: const Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month_outlined, color: navBarIconColors[1]),
             label: 'Calendario',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.school_outlined,
-              size: 24,
-              color: _selectedIndex == 2 ? navBarIconColors[2] : Colors.grey[600],
-            ),
+          NavigationDestination(
+            icon: const Icon(Icons.school_outlined),
+            selectedIcon: Icon(Icons.school_outlined, color: navBarIconColors[2]),
             label: 'Tutor IA',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.groups_outlined,
-              size: 24,
-              color: _selectedIndex == 3 ? navBarIconColors[3] : Colors.grey[600],
-            ),
+          NavigationDestination(
+            icon: const Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups_outlined, color: navBarIconColors[3]),
             label: 'Comunidad',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.person_2_outlined,
-              size: 24,
-              color: _selectedIndex == 4 ? navBarIconColors[4] : Colors.grey[600],
-            ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_2_outlined),
+            selectedIcon: Icon(Icons.person_2_outlined, color: navBarIconColors[4]),
             label: 'Perfil',
           ),
         ],
+        height: 70,
+        backgroundColor: Colors.white.withOpacity(0.95),
+        indicatorColor: Colors.black12,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
     );
   }
@@ -437,7 +421,7 @@ class _CustomCard extends StatelessWidget {
                 ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFFFFF),
+                    backgroundColor: const Color(0xFFFD7400),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                   ),
@@ -450,4 +434,195 @@ class _CustomCard extends StatelessWidget {
       ),
     );
   }
+}
+
+// --- Tutor IA Chat Section (must be at top-level, after all other classes) ---
+
+class _TutorIAChatView extends StatefulWidget {
+  @override
+  State<_TutorIAChatView> createState() => _TutorIAChatViewState();
+}
+
+class _TutorIAChatViewState extends State<_TutorIAChatView> {
+  final List<_ChatMessage> _messages = [
+    _ChatMessage(text: '¡Hola! Soy tu Tutor IA. ¿En qué puedo ayudarte hoy?', isUser: false),
+  ];
+  final TextEditingController _controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
+  void _sendMessage() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      _messages.add(_ChatMessage(text: text, isUser: true));
+      _controller.clear();
+      // Simulate a response (replace with real AI logic)
+      Future.delayed(Duration(milliseconds: 600), () {
+        setState(() {
+          _messages.add(_ChatMessage(text: 'Recibido: "$text". Pronto te responderé.', isUser: false));
+          _scrollToBottom();
+        });
+      });
+    });
+    _scrollToBottom();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 40.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Card(
+                color: Colors.transparent,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: SizedBox(
+                  width: 80,
+                  height: 80,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.asset(
+                      'assets/images/logocompleto 1.png',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.85),
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.06),
+                  blurRadius: 8,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ListView.builder(
+              controller: _scrollController,
+              itemCount: _messages.length,
+              itemBuilder: (context, index) {
+                final msg = _messages[index];
+                if (msg.isUser) {
+                  // User message bubble
+                  return Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Material(
+                        color: Color(0xFFFD7400),
+                        borderRadius: BorderRadius.circular(18),
+                        elevation: 2,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.7),
+                          child: Text(
+                            msg.text,
+                            style: const TextStyle(color: Colors.black, fontSize: 15),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                } else {
+                  // Bot message bubble with icon
+                  return Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: Colors.blueGrey[100],
+                            child: Icon(Icons.smart_toy, color: Color(0xFF6366F1)),
+                          ),
+                          const SizedBox(width: 8),
+                          Material(
+                            color: Colors.blueGrey[100],
+                            borderRadius: BorderRadius.circular(18),
+                            elevation: 2,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.7),
+                              child: Text(
+                                msg.text,
+                                style: const TextStyle(color: Colors.black87, fontSize: 15),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+              },
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  decoration: InputDecoration(
+                    hintText: 'Escribe tu mensaje...',
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onSubmitted: (_) => _sendMessage(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: Icon(Icons.send, color: Color(0xFFFD7400)),
+                onPressed: _sendMessage,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChatMessage {
+  final String text;
+  final bool isUser;
+  _ChatMessage({required this.text, required this.isUser});
 }
