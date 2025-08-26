@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'home_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -16,6 +17,9 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
       ),
       home: const MyHomePage(title: 'Flutter Test Home Page'),
+      routes: {
+        '/home': (context) => HomeScreen(),
+      },
     );
   }
 }
@@ -30,6 +34,9 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  void _acceder(){
+    Navigator.pushReplacementNamed(context, '/home');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +75,9 @@ class _MyHomePageState extends State<MyHomePage> {
               ),
               const SizedBox(height: 24),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  _acceder();
+                },
                 child: const Text(
                   'Entrar',
                   style: TextStyle(color: Colors.white),
@@ -103,3 +112,4 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 }
+
