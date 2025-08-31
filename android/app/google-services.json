@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "733333987733",
+    "project_id": "aspira-236e3",
+    "storage_bucket": "aspira-236e3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:733333987733:android:fecaefcf7c5115e39c969c",
+        "android_client_info": {
+          "package_name": "com.example.aspira"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBv6TAGVu1iHmokz9LKz6IjY7XqoBoSmwU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

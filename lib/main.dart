@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'home_screen.dart';
+import 'login.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
-void main() {
-  runApp(const MyApp());
+  void main() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
+
 
   // This widget is the root of your application.
   @override
@@ -19,6 +27,7 @@ class MyApp extends StatelessWidget {
       home: const MyHomePage(title: 'Flutter Test Home Page'),
       routes: {
         '/home': (context) => HomeScreen(),
+        '/login': (context) => LoginScreen(),
       },
     );
   }
@@ -35,7 +44,7 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   void _acceder(){
-    Navigator.pushReplacementNamed(context, '/home');
+    Navigator.pushReplacementNamed(context, '/login');
   }
 
   @override
