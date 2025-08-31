@@ -1,9 +1,12 @@
+
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'calendario.dart';
 import 'tutor_ia.dart';
 import 'comunidad.dart';
 import 'perfil.dart';
+
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -21,45 +24,21 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
   int _selectedIndex = 0;
 
-  // Example data for scholarships
-  final List<Map<String, String>> cardData = [
-    {
-      'header': 'María López',
-      'title': 'Beca Excelencia Académica',
-      'description': 'Otorgada a estudiantes con promedio mayor a 9.0. Cubre el 80% de la colegiatura durante toda la carrera.',
-    },
-    {
-      'header': 'Juan Pérez',
-      'title': 'Beca Deportiva',
-      'description': 'Para atletas destacados en deportes representativos. Incluye apoyo económico y acceso a instalaciones deportivas.',
-    },
-    {
-      'header': 'Ana Torres',
-      'title': 'Beca de Movilidad Internacional',
-      'description': 'Apoyo para realizar un semestre en el extranjero. Incluye gastos de viaje y manutención.',
-    },
-    {
-      'header': 'Carlos Ramírez',
-      'title': 'Beca Talento STEM',
-      'description': 'Dirigida a estudiantes de carreras científicas y tecnológicas. Cubre el 70% de la colegiatura.',
-    },
-    {
-      'header': 'Lucía Fernández',
-      'title': 'Beca Apoyo Socioeconómico',
-      'description': 'Para estudiantes con necesidad económica comprobada. Cubre hasta el 90% de la colegiatura.',
-    },
-  ];
+  // Firestore instance
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  Future<List<Map<String, dynamic>>> fetchPosts() async {
+    final snapshot = await _db.collection('posts').get();
+    return snapshot.docs.map((doc) => doc.data()).toList();
+  }
 
   List<Widget> get _views => [
-  _OportunidadesView(cardData: cardData),
-  CalendarioView(),
-  TutorIAChatView(),
-  ComunidadView(),
-  PerfilView(),
+    _OportunidadesView(fetchPosts: fetchPosts),
+    CalendarioView(),
+    TutorIAChatView(),
+    ComunidadView(),
+    PerfilView(),
   ];
-
-// ...existing code...
-// ...existing code...
 
   @override
   Widget build(BuildContext context) {
@@ -119,9 +98,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+
 class _OportunidadesView extends StatelessWidget {
-  final List<Map<String, String>> cardData;
-  const _OportunidadesView({required this.cardData});
+  final Future<List<Map<String, dynamic>>> Function() fetchPosts;
+  const _OportunidadesView({required this.fetchPosts});
 
   @override
   Widget build(BuildContext context) {
@@ -154,20 +134,35 @@ class _OportunidadesView extends StatelessWidget {
             ],
           ),
         ),
-        // Scrollable list of cards
+        // Firestore posts list
         Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-            itemCount: cardData.length,
-            itemBuilder: (context, index) {
-              final data = cardData[index];
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 24.0),
-                child: _CustomCard(
-                  header: data['header']!,
-                  title: data['title']!,
-                  description: data['description']!,
-                ),
+          child: FutureBuilder<List<Map<String, dynamic>>>(
+            future: fetchPosts(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(child: CircularProgressIndicator());
+              } else if (snapshot.hasError) {
+                return Center(child: Text('Error al cargar oportunidades'));
+              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return Center(child: Text('No hay oportunidades disponibles'));
+              }
+              final cardData = snapshot.data!;
+              return ListView.builder(
+                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                itemCount: cardData.length,
+                itemBuilder: (context, index) {
+                  final data = cardData[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 24.0),
+                    child: _CustomCard(
+                      header: data['usuario'] ?? '',
+                      title: data['title'] ?? '',
+                      description: data['description'] ?? '',
+                      imageUrl: data['imagen'],
+                      userImageUrl: data['userimage'],
+                    ),
+                  );
+                },
               );
             },
           ),
@@ -179,15 +174,20 @@ class _OportunidadesView extends StatelessWidget {
 
 // ...existing code...
 
+
 class _CustomCard extends StatelessWidget {
   final String header;
   final String title;
   final String description;
+  final String? imageUrl;
+  final String? userImageUrl;
 
   const _CustomCard({
     required this.header,
     required this.title,
     required this.description,
+    this.imageUrl,
+    this.userImageUrl,
   });
 
   @override
@@ -197,21 +197,35 @@ class _CustomCard extends StatelessWidget {
       elevation: 6,
       child: Container(
         width: double.infinity,
-        constraints: const BoxConstraints(minHeight: 320),
+        // Removed minHeight constraint to allow card to shrink/grow with content
         padding: const EdgeInsets.all(28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 ClipOval(
-                  child: Image.asset(
-                    'assets/images/profile.png',
-                    width: 40,
-                    height: 40,
-                    fit: BoxFit.cover,
-                  ),
+                  child: userImageUrl != null && userImageUrl!.isNotEmpty
+                      ? Image.network(
+                          userImageUrl!,
+                          width: 40,
+                          height: 40,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Image.asset(
+                            'assets/images/logosimple.png',
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Image.asset(
+                          'assets/images/logosimple.png',
+                          width: 40,
+                          height: 40,
+                          fit: BoxFit.cover,
+                        ),
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -224,11 +238,26 @@ class _CustomCard extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             Center(
-              child: SizedBox(
-                height: 100,
-                child: Image.asset(
-                  'assets/images/example.png',
-                  fit: BoxFit.contain,
+              child: Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(
+                  maxHeight: 320, // Less tall than before
+                ),
+                child: AspectRatio(
+                  aspectRatio: 4/5, // Less tall than a square (portrait style)
+                  child: imageUrl != null && imageUrl!.isNotEmpty
+                      ? Image.network(
+                          imageUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Image.asset(
+                            'assets/images/example.png',
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Image.asset(
+                          'assets/images/example.png',
+                          fit: BoxFit.cover,
+                        ),
                 ),
               ),
             ),
