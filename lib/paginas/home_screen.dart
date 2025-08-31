@@ -175,7 +175,8 @@ class _OportunidadesView extends StatelessWidget {
 // ...existing code...
 
 
-class _CustomCard extends StatelessWidget {
+
+class _CustomCard extends StatefulWidget {
   final String header;
   final String title;
   final String description;
@@ -191,14 +192,20 @@ class _CustomCard extends StatelessWidget {
   });
 
   @override
+  State<_CustomCard> createState() => _CustomCardState();
+}
+
+class _CustomCardState extends State<_CustomCard> {
+  bool isFav = false;
+
+  @override
   Widget build(BuildContext context) {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       elevation: 6,
       child: Container(
         width: double.infinity,
-        // Removed minHeight constraint to allow card to shrink/grow with content
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -207,47 +214,47 @@ class _CustomCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 ClipOval(
-                  child: userImageUrl != null && userImageUrl!.isNotEmpty
+                  child: widget.userImageUrl != null && widget.userImageUrl!.isNotEmpty
                       ? Image.network(
-                          userImageUrl!,
-                          width: 40,
-                          height: 40,
+                          widget.userImageUrl!,
+                          width: 36,
+                          height: 36,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Image.asset(
                             'assets/images/logosimple.png',
-                            width: 40,
-                            height: 40,
+                            width: 36,
+                            height: 36,
                             fit: BoxFit.cover,
                           ),
                         )
                       : Image.asset(
                           'assets/images/logosimple.png',
-                          width: 40,
-                          height: 40,
+                          width: 36,
+                          height: 36,
                           fit: BoxFit.cover,
                         ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 Text(
-                  header,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                  widget.header,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 Spacer(),
                 Icon(Icons.more_vert, color: Colors.grey[600]),
               ],
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 14),
             Center(
               child: Container(
                 width: double.infinity,
                 constraints: const BoxConstraints(
-                  maxHeight: 320, // Less tall than before
+                  maxHeight: 220,
                 ),
                 child: AspectRatio(
-                  aspectRatio: 4/5, // Less tall than a square (portrait style)
-                  child: imageUrl != null && imageUrl!.isNotEmpty
+                  aspectRatio: 4/5,
+                  child: widget.imageUrl != null && widget.imageUrl!.isNotEmpty
                       ? Image.network(
-                          imageUrl!,
+                          widget.imageUrl!,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Image.asset(
                             'assets/images/example.png',
@@ -261,20 +268,34 @@ class _CustomCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 28),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
-            const SizedBox(height: 12),
-            Text(description, style: TextStyle(color: Colors.grey[700], fontSize: 15)),
-            const SizedBox(height: 28),
+            const SizedBox(height: 14),
+            Text(widget.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+            const SizedBox(height: 8),
+            Text(widget.description, style: TextStyle(color: Colors.grey[700], fontSize: 14)),
+            const SizedBox(height: 14),
             Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                // Favorite button on the left
+                IconButton(
+                  icon: Icon(
+                    isFav ? Icons.favorite : Icons.favorite_border,
+                    color: isFav ? Colors.red : Colors.grey[600],
+                  ),
+                  tooltip: isFav ? 'Quitar de favoritos' : 'Agregar a favoritos',
+                  onPressed: () {
+                    setState(() {
+                      isFav = !isFav;
+                    });
+                  },
+                ),
+                // Aplicar button on the right
                 ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFFD7400),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   ),
                   child: const Text('Aplicar', style: TextStyle(color: Colors.black)),
                 ),
