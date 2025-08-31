@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class CalendarioView extends StatefulWidget {
   @override
@@ -8,33 +10,47 @@ class CalendarioView extends StatefulWidget {
 
 class _CalendarioViewState extends State<CalendarioView> {
   DateTime today = DateTime.now();
+  Map<String, List<Map<String, String>>> actividadesPorDia = {};
 
-  // Example activities for scholarships by date
-  final Map<String, List<Map<String, String>>> actividadesPorDia = {
-    // Format: 'yyyy-MM-dd'
-    '2025-08-25': [
-      {
-        'title': 'Entrega de documentos Beca Excelencia',
-        'subtitle': '10:00 AM - Edificio A, Oficina de Becas',
-      },
-      {
-        'title': 'Charla informativa Beca Deportiva',
-        'subtitle': '12:00 PM - Gimnasio Universitario',
-      },
-    ],
-    '2025-08-26': [
-      {
-        'title': 'Entrevista Beca Talento STEM',
-        'subtitle': '09:00 AM - Laboratorio 3',
-      },
-    ],
-    // Add more dates and activities as needed
-  };
+  @override
+  void initState() {
+    super.initState();
+    _cargarActividadesUsuario();
+  }
+
+  Future<void> _cargarActividadesUsuario() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('usuarios')
+        .doc(user.uid)
+        .collection('actividades')
+        .get();
+
+    final Map<String, List<Map<String, String>>> actividades = {};
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+      final Timestamp? fechaTs = data['fecha'];
+      if (fechaTs != null) {
+        final DateTime fecha = fechaTs.toDate();
+        final String fechaKey = "${fecha.year.toString().padLeft(4, '0')}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}";
+        actividades.putIfAbsent(fechaKey, () => []);
+        actividades[fechaKey]!.add({
+          'title': data['titulo'] ?? '',
+          'subtitle': data['subtitulo'] ?? '',
+        });
+      }
+    }
+    setState(() {
+      actividadesPorDia = actividades;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final String todayKey = "${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
-    final actividades = actividadesPorDia[todayKey] ?? [];
+  final String todayKey = "${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
+  final actividades = actividadesPorDia[todayKey] ?? [];
 
     return SingleChildScrollView(
       child: Column(
@@ -111,7 +127,7 @@ class _CalendarioViewState extends State<CalendarioView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Actividades de becas',
+                            'Actividades',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
@@ -157,7 +173,7 @@ class _CalendarioViewState extends State<CalendarioView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: const [
                           Text(
-                            'Actividades de becas',
+                            'Actividades',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
