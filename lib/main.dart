@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'paginas/home_screen.dart';
 import 'paginas/login.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -11,14 +12,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
-    runApp(const MyApp());
+  runApp(const MyApp());
 }
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -35,10 +35,33 @@ class MyApp extends StatelessWidget {
         Locale('es', 'ES'),
         Locale('en', 'US'),
       ],
-      home: const MyHomePage(title: 'Flutter Test Home Page'),
+      // Use a builder to check auth state and show the right screen
+      home: AuthGate(),
       routes: {
         '/home': (context) => HomeScreen(),
         '/login': (context) => LoginScreen(),
+      },
+    );
+  }
+}
+
+class AuthGate extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (snapshot.hasData) {
+          return HomeScreen();
+        } else {
+          // Show the original landing page (MyHomePage) if not logged in
+          return MyHomePage(title: 'Flutter Test Home Page');
+        }
       },
     );
   }
