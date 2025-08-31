@@ -81,7 +81,7 @@ class _CalendarioViewState extends State<CalendarioView> {
             ),
             padding: const EdgeInsets.all(16.0),
             child: TableCalendar(
-              locale: 'en_US',
+              locale: 'es_MX',
               focusedDay: today,
               headerStyle: HeaderStyle(
                 formatButtonVisible: false,

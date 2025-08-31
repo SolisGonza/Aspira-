@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'paginas/home_screen.dart';
 import 'paginas/login.dart';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
   void main() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +26,15 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
       ),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('es', 'ES'),
+        Locale('en', 'US'),
+      ],
       home: const MyHomePage(title: 'Flutter Test Home Page'),
       routes: {
         '/home': (context) => HomeScreen(),
