@@ -36,8 +36,10 @@ class _CalendarioViewState extends State<CalendarioView> {
       final data = doc.data();
       final Timestamp? fechaTs = data['fecha'];
       if (fechaTs != null) {
+        // Only use the date part (set hour, min, sec, ms to zero)
         final DateTime fecha = fechaTs.toDate();
-        final String fechaKey = "${fecha.year.toString().padLeft(4, '0')}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}";
+        final DateTime fechaSoloDia = DateTime(fecha.year, fecha.month, fecha.day);
+        final String fechaKey = "${fechaSoloDia.year.toString().padLeft(4, '0')}-${fechaSoloDia.month.toString().padLeft(2, '0')}-${fechaSoloDia.day.toString().padLeft(2, '0')}";
         actividades.putIfAbsent(fechaKey, () => []);
         actividades[fechaKey]!.add({
           'title': data['titulo'] ?? '',
@@ -52,9 +54,19 @@ class _CalendarioViewState extends State<CalendarioView> {
 
   @override
   Widget build(BuildContext context) {
-  final String todayKey = "${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
-  final actividades = actividadesPorDia[todayKey] ?? [];
-  final double calendarWidth = MediaQuery.of(context).size.width - 48; // 24 padding each side
+    final String todayKey = "${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
+    final actividades = actividadesPorDia[todayKey] ?? [];
+    final double calendarWidth = MediaQuery.of(context).size.width - 48; // 24 padding each side
+
+    // Prepare a set of days with events for quick lookup
+    final Set<DateTime> diasConEventos = actividadesPorDia.keys.map((k) {
+      final partes = k.split('-');
+      return DateTime(
+        int.parse(partes[0]),
+        int.parse(partes[1]),
+        int.parse(partes[2]),
+      );
+    }).toSet();
 
     return Stack(
       children: [
@@ -116,6 +128,26 @@ class _CalendarioViewState extends State<CalendarioView> {
                     firstDay: DateTime.utc(2010, 1, 1),
                     lastDay: DateTime.utc(2030, 12, 31),
                     onDaySelected: _onDaySelected,
+                    calendarBuilders: CalendarBuilders(
+                      defaultBuilder: (context, day, focusedDay) {
+                        final isEventDay = diasConEventos.contains(DateTime(day.year, day.month, day.day));
+                        if (isEventDay) {
+                          return Container(
+                            margin: const EdgeInsets.all(6.0),
+                            decoration: BoxDecoration(
+                              color: Color(0xFFD1B3FF), // Light purple
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${day.day}',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            ),
+                          );
+                        }
+                        return null;
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -305,7 +337,8 @@ class _CalendarioViewState extends State<CalendarioView> {
     final String titulo = _tituloController.text.trim();
     final String subtitulo = _subtituloController.text.trim();
     if (titulo.isEmpty) return;
-    final DateTime fecha = today;
+    // Only save the date part (no time)
+    final DateTime fechaSoloDia = DateTime(today.year, today.month, today.day);
     await FirebaseFirestore.instance
         .collection('usuarios')
         .doc(user.uid)
@@ -313,7 +346,7 @@ class _CalendarioViewState extends State<CalendarioView> {
         .add({
       'titulo': titulo,
       'subtitulo': subtitulo,
-      'fecha': Timestamp.fromDate(fecha),
+      'fecha': Timestamp.fromDate(fechaSoloDia),
     });
     _tituloController.clear();
     _subtituloController.clear();
