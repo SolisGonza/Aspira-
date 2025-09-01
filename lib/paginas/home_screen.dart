@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'calendario.dart';
 import 'tutor_ia.dart';
@@ -105,69 +107,81 @@ class _OportunidadesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 40.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Card(
-                color: Colors.transparent,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: SizedBox(
-                  width: 80,
-                  height: 80,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.asset(
-                      'assets/images/logocompleto 1.png',
-                      fit: BoxFit.cover,
+    return FutureBuilder(
+      future: Firebase.initializeApp(),
+      builder: (context, firebaseSnapshot) {
+        if (firebaseSnapshot.connectionState != ConnectionState.done) {
+          return Center(child: CircularProgressIndicator());
+        }
+        if (firebaseSnapshot.hasError) {
+          return Center(child: Text('Error inicializando Firebase'));
+        }
+        // Firebase is ready, now build the UI and fetch Firestore data
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 40.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Card(
+                    color: Colors.transparent,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: SizedBox(
+                      width: 80,
+                      height: 80,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: Image.asset(
+                          'assets/images/logocompleto 1.png',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
-        ),
-        // Firestore posts list
-        Expanded(
-          child: FutureBuilder<List<Map<String, dynamic>>>(
-            future: fetchPosts(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return Center(child: CircularProgressIndicator());
-              } else if (snapshot.hasError) {
-                return Center(child: Text('Error al cargar oportunidades'));
-              } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                return Center(child: Text('No hay oportunidades disponibles'));
-              }
-              final cardData = snapshot.data!;
-              return ListView.builder(
-                padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                itemCount: cardData.length,
-                itemBuilder: (context, index) {
-                  final data = cardData[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 24.0),
-                    child: _CustomCard(
-                      header: data['usuario'] ?? '',
-                      title: data['title'] ?? '',
-                      description: data['description'] ?? '',
-                      imageUrl: data['imagen'],
-                      userImageUrl: data['userimage'],
-                    ),
+            ),
+            // Firestore posts list
+            Expanded(
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: fetchPosts(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(child: CircularProgressIndicator());
+                  } else if (snapshot.hasError) {
+                    return Center(child: Text('Error al cargar oportunidades'));
+                  } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                    return Center(child: Text('No hay oportunidades disponibles'));
+                  }
+                  final cardData = snapshot.data!;
+                  return ListView.builder(
+                    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                    itemCount: cardData.length,
+                    itemBuilder: (context, index) {
+                      final data = cardData[index];
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 24.0),
+                        child: _CustomCard(
+                          header: data['usuario'] ?? '',
+                          title: data['title'] ?? '',
+                          description: data['description'] ?? '',
+                          imageUrl: data['imagen'],
+                          userImageUrl: data['userimage'],
+                        ),
+                      );
+                    },
                   );
                 },
-              );
-            },
-          ),
-        ),
-      ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

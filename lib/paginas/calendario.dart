@@ -11,6 +11,9 @@ class CalendarioView extends StatefulWidget {
 class _CalendarioViewState extends State<CalendarioView> {
   DateTime today = DateTime.now();
   Map<String, List<Map<String, String>>> actividadesPorDia = {};
+  bool mostrarAgregarEvento = false;
+  final TextEditingController _tituloController = TextEditingController();
+  final TextEditingController _subtituloController = TextEditingController();
 
   @override
   void initState() {
@@ -51,149 +54,242 @@ class _CalendarioViewState extends State<CalendarioView> {
   Widget build(BuildContext context) {
   final String todayKey = "${today.year.toString().padLeft(4, '0')}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
   final actividades = actividadesPorDia[todayKey] ?? [];
+  final double calendarWidth = MediaQuery.of(context).size.width - 48; // 24 padding each side
 
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 40.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Card(
-                  color: Colors.transparent,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: SizedBox(
-                    width: 80,
-                    height: 80,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: Image.asset(
-                        'assets/images/logocompleto 1.png',
-                        fit: BoxFit.cover,
+    return Stack(
+      children: [
+        SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 40.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Card(
+                      color: Colors.transparent,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: SizedBox(
+                        width: 80,
+                        height: 80,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: Image.asset(
+                            'assets/images/logocompleto 1.png',
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.blueGrey[50],
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 8,
-                    offset: Offset(0, 4),
-                  ),
-                ],
               ),
-              padding: const EdgeInsets.all(16.0),
-              child: TableCalendar(
-                locale: 'es_MX',
-                focusedDay: today,
-                headerStyle: HeaderStyle(
-                  formatButtonVisible: false,
-                  titleCentered: true,
-                ),
-                availableGestures: AvailableGestures.all,
-                selectedDayPredicate: (day) => isSameDay(day, today),
-                firstDay: DateTime.utc(2010, 1, 1),
-                lastDay: DateTime.utc(2030, 12, 31),
-                onDaySelected: _onDaySelected,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: actividades.isNotEmpty
-                ? Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
+                child: Container(
+                  width: calendarWidth,
+                  decoration: BoxDecoration(
                     color: Colors.blueGrey[50],
-                    elevation: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 8,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(16.0),
+                  child: TableCalendar(
+                    locale: 'es_ES',
+                    focusedDay: today,
+                    headerStyle: HeaderStyle(
+                      formatButtonVisible: false,
+                      titleCentered: true,
+                    ),
+                    availableGestures: AvailableGestures.all,
+                    selectedDayPredicate: (day) => isSameDay(day, today),
+                    firstDay: DateTime.utc(2010, 1, 1),
+                    lastDay: DateTime.utc(2030, 12, 31),
+                    onDaySelected: _onDaySelected,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Container(
+                  width: calendarWidth,
+                  child: actividades.isNotEmpty
+                      ? Card(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          color: Colors.blueGrey[50],
+                          elevation: 2,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Actividades',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                ...actividades.map((actividad) => Padding(
+                                      padding: const EdgeInsets.only(bottom: 12.0),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            actividad['title'] ?? '',
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            actividad['subtitle'] ?? '',
+                                            style: const TextStyle(
+                                              color: Colors.black54,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    )),
+                              ],
+                            ),
+                          ),
+                        )
+                      : Card(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          color: Colors.blueGrey[50],
+                          elevation: 2,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: const [
+                                Text(
+                                  'Actividades',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                SizedBox(height: 8),
+                                Text(
+                                  'No hay actividades para este día.',
+                                  style: TextStyle(
+                                    color: Colors.black54,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 80), // For FAB space
+            ],
+          ),
+        ),
+        if (mostrarAgregarEvento)
+          Positioned.fill(
+            child: Container(
+              color: Colors.black.withOpacity(0.3),
+              child: Center(
+                child: Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  elevation: 8,
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: SizedBox(
+                      width: 320,
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Actividades',
+                            'Añadir evento',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 18,
+                              fontSize: 20,
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          ...actividades.map((actividad) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      actividad['title'] ?? '',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      actividad['subtitle'] ?? '',
-                                      style: const TextStyle(
-                                        color: Colors.black54,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )),
-                        ],
-                      ),
-                    ),
-                  )
-                : Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    color: Colors.blueGrey[50],
-                    elevation: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text(
-                            'Actividades',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _tituloController,
+                            decoration: const InputDecoration(
+                              labelText: 'Título',
+                              border: OutlineInputBorder(),
                             ),
                           ),
-                          SizedBox(height: 8),
-                          Text(
-                            'No hay actividades para este día.',
-                            style: TextStyle(
-                              color: Colors.black54,
-                              fontSize: 14,
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _subtituloController,
+                            decoration: const InputDecoration(
+                              labelText: 'Subtítulo',
+                              border: OutlineInputBorder(),
                             ),
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    mostrarAgregarEvento = false;
+                                    _tituloController.clear();
+                                    _subtituloController.clear();
+                                  });
+                                },
+                                child: const Text('Cancelar'),
+                              ),
+                              const SizedBox(width: 8),
+                              ElevatedButton(
+                                onPressed: _guardarEvento,
+                                child: const Text('Guardar'),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
                   ),
+                ),
+              ),
+            ),
           ),
-        ],
-      ),
+        Positioned(
+          bottom: 24,
+          right: 24,
+          child: FloatingActionButton(
+            backgroundColor: Color(0xFFD1B3FF), // Light purple
+            onPressed: () {
+              setState(() {
+                mostrarAgregarEvento = true;
+              });
+            },
+            child: const Icon(Icons.add),
+          ),
+        ),
+      ],
     );
   }
 
@@ -201,5 +297,29 @@ class _CalendarioViewState extends State<CalendarioView> {
     setState(() {
       today = day;
     });
+  }
+
+  Future<void> _guardarEvento() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final String titulo = _tituloController.text.trim();
+    final String subtitulo = _subtituloController.text.trim();
+    if (titulo.isEmpty) return;
+    final DateTime fecha = today;
+    await FirebaseFirestore.instance
+        .collection('usuarios')
+        .doc(user.uid)
+        .collection('actividades')
+        .add({
+      'titulo': titulo,
+      'subtitulo': subtitulo,
+      'fecha': Timestamp.fromDate(fecha),
+    });
+    _tituloController.clear();
+    _subtituloController.clear();
+    setState(() {
+      mostrarAgregarEvento = false;
+    });
+    await _cargarActividadesUsuario();
   }
 }
